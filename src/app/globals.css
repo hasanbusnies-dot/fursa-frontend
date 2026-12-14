@@ -7,50 +7,56 @@
   --font-heading: var(--font-arabic);
 }
 
-/* ── Stitch palette, Step 1 correction (approved 2026-07-10) ───────────────
-   Reskin-by-token: the codebase styles with stock Tailwind classes, so we
-   override the scales it already uses instead of touching components.
-   Per DESIGN.md, blue is the ONLY action color — the orange scale (the old
-   secondary/CTA color) is remapped to the blue action ramp, so every
-   orange-* CTA/link/accent renders blue with zero class changes. Gold is a
-   sparse premium-only accent: yellow-400/900 + amber-400 (what the vitrin/
-   featured badges already use) are pinned to the exact Stitch golds; the
-   rest of yellow/amber stays stock — amber-100/800 etc. are warning/status
-   banners, not premium. Revert = delete this block. */
+/* ── Navy + logo-yellow palette (founder pick 2026-12-14) ──────────────────
+   Supersedes the 2026-07-10 Stitch blue/gold. Still reskin-by-token: the
+   codebase styles with stock Tailwind classes, so we override the scales it
+   already uses instead of touching components (~1,400 usages follow).
+   Navy (#0F2A5F) is the ONLY action color. Both the blue-* and the orange-*
+   scale (the old secondary/CTA color) are pinned to the SAME navy ramp, so a
+   former-orange CTA and a bg-blue-600 CTA render identically, and the blue
+   tints (ring-blue-100, bg-blue-50) stop being bright sky blue.
+   Logo yellow (#FFCB00 — the logo, splash and manifest background) is the
+   sparse accent: add-listing CTA, vitrin/«مميز» badges. Text on yellow is
+   navy, never white (white on #FFCB00 is ~1.6:1). The rest of yellow/amber
+   stays stock — amber-100/800 etc. are warning/status banners.
+   Contrast for every text role is pinned by tests/palette.test.mjs. */
 @theme {
-  /* Primary — pinned exact. Tailwind v4's default blue-600 is an oklch/P3
-     conversion of #2563eb; pinning keeps logo, UI, and manifest theme_color
-     identical everywhere. */
-  --color-blue-600: #2563EB;
+  /* Navy action ramp — 600 is the brand anchor; pinned hex (not Tailwind's
+     oklch defaults) keeps logo, UI and manifest theme_color identical. */
+  --color-blue-50: #EEF1F7;
+  --color-blue-100: #D9E0EE;
+  --color-blue-200: #B3C1DC;
+  --color-blue-300: #8299C2;
+  --color-blue-400: #4D6BA3;
+  --color-blue-500: #24467F;
+  --color-blue-600: #0F2A5F;
+  --color-blue-700: #0B2150;
+  --color-blue-800: #081A40;
+  --color-blue-900: #05112B;
 
-  /* Orange scale → blue action ramp (DESIGN.md: "Primary Blue: used for
-     action-oriented elements, active states, and brand recognition").
-     orange-500 lands exactly on brand blue so former-orange CTAs match
-     bg-blue-600 CTAs; orange-400 carries the 263 focus:border-orange-400
-     inputs (spec: blue focus border). */
-  --color-orange-50: #EFF6FF;
-  --color-orange-100: #DBEAFE;
-  --color-orange-200: #BFDBFE;
-  --color-orange-300: #93C5FD;
-  --color-orange-400: #60A5FA;
-  --color-orange-500: #2563EB;
-  --color-orange-600: #1D4ED8;
-  --color-orange-700: #1E40AF;
-  --color-orange-800: #1E3A8A;
-  --color-orange-900: #172554;
+  /* orange-* → the same navy ramp (orange-500 sits on the anchor, as before;
+     orange-400 carries the ~270 focus:border-orange-400 inputs). */
+  --color-orange-50: #EEF1F7;
+  --color-orange-100: #D9E0EE;
+  --color-orange-200: #B3C1DC;
+  --color-orange-300: #8299C2;
+  --color-orange-400: #4D6BA3;
+  --color-orange-500: #0F2A5F;
+  --color-orange-600: #0B2150;
+  --color-orange-700: #081A40;
+  --color-orange-800: #05112B;
+  --color-orange-900: #030B1D;
 
-  /* Gold — premium badges only (DESIGN.md: "reserved for premium features,
-     loyalty tiers, Special Offers, and CTA highlights"). Pins the shades the
-     vitrin/featured badges already use onto the exact Stitch gold tokens. */
-  --color-yellow-300: #FFE088; /* secondary-fixed — soft gold on dark/blue */
-  --color-yellow-400: #FED65B; /* secondary-container — badge/CTA fill */
-  --color-yellow-500: #E9C349; /* secondary-fixed-dim — stars, icons */
-  --color-yellow-900: #745C00; /* on-secondary-container — text on gold */
-  --color-amber-400: #E9C349;  /* secondary-fixed-dim — borders/rings */
+  /* Logo yellow — premium/CTA accent only. 900 is the text color ON yellow. */
+  --color-yellow-300: #FFE27A; /* soft yellow on navy */
+  --color-yellow-400: #FFCB00; /* logo yellow — badge/CTA fill */
+  --color-yellow-500: #F0BD00; /* stars, icons, hover */
+  --color-yellow-900: #0F2A5F; /* text on yellow = navy */
+  --color-amber-400: #F0BD00;  /* borders/rings on yellow */
 
   /* Neutrals per DESIGN.md tokens */
-  --color-gray-900: #191C1E; /* on-surface — darkest text + footer bg */
-  --color-gray-50: #F7F9FB;  /* background — body bg (bg-gray-50 in layout) */
+  --color-gray-900: #101828; /* on-surface — darkest text + footer bg */
+  --color-gray-50: #F6F5F1;  /* background (warm off-white) — body bg (bg-gray-50 in layout) */
 
   /* Semantic aliases for new code (bg-primary, text-gold, …). Existing
      screens keep their utility classes and inherit via the remaps above.
@@ -65,20 +71,20 @@
   --shadow-pebble: 0 4px 15px -5px rgb(25 28 30 / 0.04);
   --shadow-pebble-hover: 0 8px 24px -6px rgb(25 28 30 / 0.10);
 
-  --color-primary: #2563EB;
-  --color-gold: #FED65B;
-  --color-gold-dim: #E9C349;
-  --color-gold-soft: #FFE088;
-  --color-gold-deep: #745C00;
-  --color-secondary: #FED65B;
-  --color-ink: #191C1E;
-  --color-surface: #F7F9FB;
+  --color-primary: #0F2A5F;
+  --color-gold: #FFCB00;
+  --color-gold-dim: #F0BD00;
+  --color-gold-soft: #FFE27A;
+  --color-gold-deep: #0F2A5F;
+  --color-secondary: #FFCB00;
+  --color-ink: #101828;
+  --color-surface: #F6F5F1;
   --color-input-bg: #F2F4F6; /* surface-container-low */
 }
 
 :root {
-  --brand-primary: #2563eb;   /* blue-600 */
-  --brand-secondary: #FED65B; /* Stitch gold (secondary-container) */
+  --brand-primary: #0F2A5F;   /* navy, blue-600 */
+  --brand-secondary: #FFCB00; /* logo yellow */
 }
 
 @layer base {

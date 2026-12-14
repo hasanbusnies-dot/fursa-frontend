@@ -16,7 +16,7 @@ export const STATUS_LABELS: Record<DamageStatus, string> = {
 export const STATUS_COLORS: Record<DamageStatus, { fill: string; stroke: string; badge: string }> = {
   ORIGINAL:      { fill: '#e5e7eb', stroke: '#9ca3af', badge: 'bg-gray-200 text-gray-600' },
   LOCAL_PAINTED: { fill: '#fb923c', stroke: '#ea580c', badge: 'bg-orange-400 text-white' },
-  PAINTED:       { fill: '#60a5fa', stroke: '#2563eb', badge: 'bg-blue-400 text-white' },
+  PAINTED:       { fill: '#8299C2', stroke: '#0F2A5F', badge: 'bg-blue-400 text-white' },
   REPLACED:      { fill: '#f87171', stroke: '#dc2626', badge: 'bg-red-400 text-white' },
 };
 

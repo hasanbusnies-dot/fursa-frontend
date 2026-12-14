@@ -137,7 +137,7 @@ export default function OfflinePage() {
             width: '100%',
             padding: '13px 20px',
             borderRadius: '14px',
-            backgroundColor: '#2563eb',
+            backgroundColor: '#0F2A5F',
             color: '#ffffff',
             fontSize: '15px',
             fontWeight: 700,

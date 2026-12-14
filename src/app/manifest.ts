@@ -27,7 +27,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // removed for installed PWAs) flows into our image splash as one continuous
     // yellow sequence instead of white-screen-then-image.
     background_color: '#ffcb00',
-    theme_color: '#2563eb',
+    theme_color: '#0F2A5F',
     icons: [
       { src: '/fursago-icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/fursago-icon-512.png', sizes: '512x512', type: 'image/png' },

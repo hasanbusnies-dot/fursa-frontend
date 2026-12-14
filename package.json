@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node --test \"tests/*.test.mjs\"",
     "predev": "node scripts/vendor-map-assets.mjs",
     "prebuild": "node scripts/vendor-map-assets.mjs",
     "vendor:map": "node scripts/vendor-map-assets.mjs"

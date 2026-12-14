@@ -79,7 +79,7 @@ export function CarDamageDiagram({ report, onPanelClick }: Props) {
               d={PANEL_PATHS[key]}
               fill={status === 'ORIGINAL' ? 'transparent' : STATUS_COLORS[status].fill}
               fillOpacity={status === 'ORIGINAL' ? 0 : 0.55}
-              stroke={isActive ? '#2563eb' : 'transparent'}
+              stroke={isActive ? '#0F2A5F' : 'transparent'}
               // Transparent stroke widens the touch target beyond the fill;
               // pointer-events:all keeps unpainted panels tappable.
               strokeWidth={isActive ? 3 : 8}

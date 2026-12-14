@@ -104,7 +104,7 @@ export const MAP_MARKER_COLOR = '#f97316';
  * ad), so they take the other brand colour rather than a lighter orange, which
  * would read as "the same thing, less important".
  */
-export const MAP_CLUSTER_COLOR = '#2563eb';
+export const MAP_CLUSTER_COLOR = '#0F2A5F';
 
 /**
  * The price pill drawn beside an exact seller pin on the browse map.
