@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # Forsa Frontend Working Rules
@@ -85,3 +89,11 @@ The doushesh catalog (tree + inherited filters, served by the backend) drives br
 10. **Re-deriving state from memory instead of the repo** — memory is point-in-time; re-verify counts, ports, and file:line claims against current code before acting on them.
 11. **Positioning a vendor-controlled container with a Tailwind utility** — third-party CSS (maplibre, and any future date picker / lightbox / chart lib) ships **UNLAYERED**, while Tailwind v4 emits utilities inside `@layer utilities`. Unlayered CSS beats layered CSS *regardless of specificity or source order*, so the library's own rules silently win. Never rely on `absolute`/`inset-0`/etc. for the element you hand to a library — size it with **inline styles** or with properties the library doesn't set.
     - WHY: the listing map rendered a blank box for hours. `maplibre-gl.css` declares `.maplibregl-map{position:relative}` and maplibre adds that class to the container it is given — overriding our `absolute inset-0`, so `inset` stretched nothing, height fell to `auto`→0 (the canvas container inside is absolutely positioned), and the canvas rendered at 0×0. Style, worker and tiles were all healthy the whole time, which sent the diagnosis chasing network/worker/event ghosts. See the comment in `ListingMap.tsx`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
