@@ -410,9 +410,12 @@ export function ListingCard({
   // The only difference between the two layouts, and only below md — from that
   // breakpoint up both resolve to the same stacked card, so desktop is untouched.
   const shellLayout = layout === 'stacked' ? 'block' : 'flex flex-row md:block';
+  // Bigger photos (spec 2026-12-14 §F — the photo is what sells, and what the
+  // glass chrome bends): mobile row thumb 7rem → 8rem (+30% area), stacked and
+  // md+ image 9rem → 11rem.
   const imageLayout = layout === 'stacked'
-    ? 'h-36 w-full'
-    : 'h-28 w-28 shrink-0 md:h-36 md:w-full';
+    ? 'h-44 w-full'
+    : 'h-32 w-32 shrink-0 md:h-44 md:w-full';
   // Computed before the homepage branch returns: BOTH layouts render the chips,
   // so a car looks like a car wherever it is shown.
   // Vehicles win the tie — they have bespoke fields (vehicleDetails) rather than
@@ -472,7 +475,7 @@ export function ListingCard({
               ))}
             </div>
           )}
-          <p className="text-base font-bold text-blue-600">{formatPrice(listing.price, listing.currency)}</p>
+          <p className="text-base font-extrabold text-blue-600">{formatPrice(listing.price, listing.currency)}</p>
           <div className="flex items-center justify-between text-xs text-gray-400 pt-0.5">
             <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{listing.city}</span>
             <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{timeAgo(listing.createdAt)}</span>
@@ -509,7 +512,7 @@ export function ListingCard({
           ))}
         </div>
       )}
-      <p className="text-base font-bold text-blue-600">
+      <p className="text-base font-extrabold text-blue-600">
         {formatPrice(listing.price, listing.currency)}
       </p>
       <div className="flex items-center justify-between text-xs text-gray-400 pt-0.5">
