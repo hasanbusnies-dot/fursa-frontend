@@ -15,6 +15,7 @@ import { displayNameOf } from '@/lib/user';
 import { useNotificationsStore } from '@/store/notifications.store';
 import { messagesService } from '@/services/messages.service';
 import { shouldShowMobileTopBar } from './MobileTopBar';
+import { LiquidGlass } from '@/components/ui/LiquidGlass';
 import { NotificationsBell } from './NotificationsBell';
 
 const CATEGORIES = [
@@ -120,7 +121,12 @@ export function Header() {
   const innerMobile = shouldShowMobileTopBar(pathname);
 
   return (
-    <header className={`sticky top-0 z-50 bg-white/70 backdrop-blur-[20px] border-b border-gray-200/60${innerMobile ? ' hidden md:block' : ''}`}>
+    // Below sm the header is see-through and sticks at -top-16: the logo row (h-16)
+    // scrolls away and only the glass search capsule stays pinned, with the page
+    // scrolling UNDER it (spec 2026-12-14 §D). sm+ keeps the frosted bar as before.
+    // While the mobile drawer is open the whole header pins at top-0, so the
+    // drawer's close button (in the logo row) never scrolls away from it.
+    <header className={`sticky ${mobileOpen ? 'top-0' : '-top-16'} sm:top-0 z-50 sm:bg-white/70 sm:backdrop-blur-[20px] sm:border-b sm:border-gray-200/60${innerMobile ? ' hidden md:block' : ''}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-20">
 
         {/* ── Mobile header row (sm:hidden) ──
@@ -443,24 +449,34 @@ export function Header() {
         </div>
 
         {/* Mobile search bar */}
-        <div className="sm:hidden pb-3">
-          <div className="flex items-stretch border border-gray-300 rounded-field overflow-hidden focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+        <div className="sm:hidden pt-2 pb-3">
+          <LiquidGlass
+            bezel={22}
+            strength={60}
+            frost={2}
+            tint="rgba(255,255,255,0.72)"
+            // outline, not ring: ring is box-shadow and LiquidGlass owns box-shadow inline.
+            className="flex items-center gap-1 ps-4 pe-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-600"
+            style={{ height: 48 }}
+          >
             <input
               type="text"
               placeholder="ابحث عن أي شيء..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="flex-1 h-10 px-4 text-[16px] focus:outline-none bg-white"
+              // 16px stops iOS zooming the page on focus.
+              className="flex-1 min-w-0 h-full text-[16px] text-gray-900 placeholder:text-gray-700 bg-transparent focus:outline-none"
             />
             <button
               type="button"
               onClick={handleSearch}
-              className="flex-shrink-0 bg-blue-600 text-white px-4 h-10 flex items-center transition-colors hover:bg-blue-700"
+              aria-label="بحث"
+              className="flex-shrink-0 w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center transition-colors hover:bg-blue-700"
             >
               <Search className="w-4 h-4" />
             </button>
-          </div>
+          </LiquidGlass>
         </div>
       </div>
 
