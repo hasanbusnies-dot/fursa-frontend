@@ -1,4 +1,5 @@
 import { api } from './api';
+import { WALLET_ENABLED } from '@/lib/features';
 
 // ── In-app notifications (Phase A) ─────────────────────────────────────────────────
 // Backed by GET /notifications (paginated; meta carries the GLOBAL unreadCount on
@@ -54,7 +55,18 @@ export const notificationsService = {
     const qs = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (unread !== undefined) qs.set('unread', String(unread));
     const res = await api.get<NotificationsEnvelope>(`/notifications?${qs.toString()}`, { realm: 'user' });
-    return { items: res.data ?? [], meta: res.meta };
+    const items = res.data ?? [];
+    // WALLET_ENABLED: a top-up notification's TITLE AND BODY are written by the backend
+    // («تم شحن محفظتك…»), so gating its deep link is not enough — the row itself would
+    // still put the word محفظة on screen for any account with wallet history. Filtered
+    // here, at the single chokepoint both the bell and the list read, rather than in
+    // each of them. Display-only: the rows still exist server-side, and meta (including
+    // unreadCount) is passed through untouched, so nothing is marked read behind the
+    // user's back.
+    return {
+      items: WALLET_ENABLED ? items : items.filter((n) => n.type !== 'WALLET_TOPUP'),
+      meta: res.meta,
+    };
   },
 
   /** Cheapest way to read the global unread count (limit=1 page, meta only). */

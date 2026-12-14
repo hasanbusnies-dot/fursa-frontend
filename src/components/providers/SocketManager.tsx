@@ -9,6 +9,7 @@ import { connectSocket, disconnectSocket } from '@/lib/socket';
 import { ensurePushSubscription } from '@/lib/push';
 import { notificationHref } from '@/lib/notifications';
 import { notificationsService, type AppNotification } from '@/services/notifications.service';
+import { WALLET_ENABLED } from '@/lib/features';
 
 // Headless component mounted once in the root layout. Owns the single shared socket's
 // lifecycle (connect when authenticated, disconnect on logout) AND the app-wide
@@ -44,6 +45,11 @@ export function SocketManager() {
 
     const socket = connectSocket();
     const onNotification = (n: AppNotification) => {
+      // WALLET_ENABLED: a live top-up arrival would toast backend-authored wallet copy
+      // over whatever page the user is on — the one wallet surface no route gate can
+      // cover. Dropped entirely (no badge bump either, so the badge stays in step with
+      // the list, which filters these out too).
+      if (!WALLET_ENABLED && n.type === 'WALLET_TOPUP') return;
       useNotificationsStore.getState().bump();
       if (n.type === 'WALLET_TOPUP') window.dispatchEvent(new Event(WALLET_CREDITED_EVENT));
       toast(n.title, {

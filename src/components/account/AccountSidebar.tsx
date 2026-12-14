@@ -8,6 +8,7 @@ import { useStoreGate } from '@/store/store-gate.store';
 import { GateLockChip } from './StoreGateNotice';
 import { displayNameOf, initialOf } from '@/lib/user';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 import {
   LayoutDashboard, FileText, Star, Bookmark, UserCheck,
   MessageSquare, HelpCircle, ShoppingCart, Shield, CreditCard,
@@ -123,6 +124,12 @@ function active(href: string, exact: boolean, pathname: string): boolean {
 // pending state, so it stays reachable and self-locks. It only gets the chip.
 const GATED_HREFS = new Set(['/account/wallet', '/account/dopings']);
 
+// Rows that only make sense while the wallet exists: «محفظتي» itself, and «تعزيزاتي»
+// — boosts are BOUGHT with wallet balance, so with the wallet off the hub is a shop
+// with no till. Both are spliced out of the nav when WALLET_ENABLED is false (their
+// routes render «قريباً» in their own right — this just removes the way in).
+const WALLET_DEPENDENT_HREFS = new Set(['/account/wallet', '/account/dopings']);
+
 // ── Sidebar ────────────────────────────────────────────────────────────────────
 
 export function AccountSidebar() {
@@ -154,9 +161,16 @@ export function AccountSidebar() {
   const initial     = initialOf(user);
 
   // The "متجري" section is owner-only — INDIVIDUAL consumers never see it.
-  const sections = user?.userType === 'CORPORATE'
+  const ownerSections = user?.userType === 'CORPORATE'
     ? NAV
     : NAV.filter((s) => s.title !== 'متجري');
+
+  // Drop the wallet-dependent rows, then drop any section they emptied.
+  const sections = WALLET_ENABLED
+    ? ownerSections
+    : ownerSections
+        .map((s) => ({ ...s, items: s.items.filter((i) => !(i.href && WALLET_DEPENDENT_HREFS.has(i.href))) }))
+        .filter((s) => s.items.length > 0);
 
   return (
     <div className="flex flex-col gap-3">

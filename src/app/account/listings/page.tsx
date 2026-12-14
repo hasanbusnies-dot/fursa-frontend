@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { AddListingLink } from '@/components/listings/AddListingLink';
 import { DopingPurchaseModal } from '@/components/dopings/DopingPurchaseModal';
 import { dopingMeta, endsSoon, timeLeftAr } from '@/lib/dopings';
+import { WALLET_ENABLED } from '@/lib/features';
 import type { Listing } from '@/types';
 import { cn } from '@/lib/utils';
 
@@ -182,8 +183,9 @@ function ListingRow({
         </p>
 
         {/* Active doping chips — one per doping (a listing can carry several at once).
-            Sourced from the owner payload's activeDopings; links to the dopings hub. */}
-        {(listing.activeDopings?.length ?? 0) > 0 && (
+            Sourced from the owner payload's activeDopings; links to the dopings hub.
+            Hidden with the wallet: the hub they link to is «قريباً» while it is off. */}
+        {WALLET_ENABLED && (listing.activeDopings?.length ?? 0) > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">
             {listing.activeDopings!.map((d) => {
               const meta = dopingMeta(d.type);
@@ -235,7 +237,7 @@ function ListingRow({
             <Trash2 className="w-3.5 h-3.5" />
             حذف الإعلان
           </button>
-          {isActive && (
+          {WALLET_ENABLED && isActive && (
             <button
               onClick={() => onDoping(listing)}
               className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-sm hover:from-orange-600 hover:to-pink-600 transition-all"
@@ -370,7 +372,7 @@ export default function MyListingsPage() {
         />
       )}
       <DopingPurchaseModal
-        isOpen={dopingTarget !== null}
+        isOpen={WALLET_ENABLED && dopingTarget !== null}
         onClose={() => setDopingTarget(null)}
         listingId={dopingTarget?.id ?? ''}
         listingTitle={dopingTarget?.title ?? ''}

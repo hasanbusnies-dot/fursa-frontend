@@ -18,6 +18,7 @@ import { COMPANY_TYPE_AR, type CompanyType } from '@/services/stores.service';
 import { ApiError } from '@/services/api';
 import { useAuthStore } from '@/store/auth.store';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 
 type AccountType = 'INDIVIDUAL' | 'CORPORATE';
 
@@ -177,7 +178,9 @@ export function RegisterForm() {
       if (data.accountType === 'CORPORATE') {
         // The account is live and logged in; the STORE is what awaits approval.
         toast.success('تم إرسال حسابك للمراجعة', {
-          description: 'سنراجع بيانات نشاطك قريباً. تُفتح أقسام المتجر وإضافة الإعلانات والمحفظة فور الموافقة.',
+          description: WALLET_ENABLED
+            ? 'سنراجع بيانات نشاطك قريباً. تُفتح أقسام المتجر وإضافة الإعلانات والمحفظة فور الموافقة.'
+            : 'سنراجع بيانات نشاطك قريباً. تُفتح أقسام المتجر وإضافة الإعلانات فور الموافقة.',
           duration: 8000,
         });
         router.push('/account');
@@ -314,8 +317,9 @@ export function RegisterForm() {
 
             <p className="flex items-start gap-2 text-xs text-blue-800 bg-blue-100/60 rounded-lg p-2.5">
               <Clock className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              يُراجع فريقنا حسابات الأعمال قبل تفعيلها. ستتمكن من تصفح المنصة فوراً، وتُفتح أقسام
-              المتجر وإضافة الإعلانات والمحفظة بعد الموافقة.
+              {WALLET_ENABLED
+                ? 'يُراجع فريقنا حسابات الأعمال قبل تفعيلها. ستتمكن من تصفح المنصة فوراً، وتُفتح أقسام المتجر وإضافة الإعلانات والمحفظة بعد الموافقة.'
+                : 'يُراجع فريقنا حسابات الأعمال قبل تفعيلها. ستتمكن من تصفح المنصة فوراً، وتُفتح أقسام المتجر وإضافة الإعلانات بعد الموافقة.'}
             </p>
           </div>
         )}

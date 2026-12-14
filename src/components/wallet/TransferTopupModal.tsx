@@ -14,6 +14,7 @@ import {
 import { ApiError } from '@/services/api';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 
 type WalletCurrency = 'SYP' | 'USD';
 const AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
@@ -44,7 +45,15 @@ function CopyButton({ value, className }: { value: string; className?: string })
 
 // ── Modal ─────────────────────────────────────────────────────────────────────────
 
+/** WALLET_ENABLED gate — the top-up flow is the single most sensitive surface here
+ *  (it names Sham Cash and takes money), so it refuses to render on its own rather
+ *  than trusting every future caller to check the flag first. */
 export function TransferTopupModal({ onClose }: { onClose: () => void }) {
+  if (!WALLET_ENABLED) return null;
+  return <TransferTopupModalInner onClose={onClose} />;
+}
+
+function TransferTopupModalInner({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<Step>('method');
 
   // Methods

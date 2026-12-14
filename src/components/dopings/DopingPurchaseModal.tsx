@@ -15,6 +15,7 @@ import {
   type DopingPackageInfo,
 } from '@/services/dopings.service';
 import { walletService, type Wallet as WalletInfo } from '@/services/wallet.service';
+import { WALLET_ENABLED } from '@/lib/features';
 import { ApiError } from '@/services/api';
 import { formatMoney, compareAmounts, multiplyAmount } from '@/lib/money';
 import { dopingMeta } from '@/lib/dopings';
@@ -114,7 +115,18 @@ interface Props {
   listingTitle: string;
 }
 
-export function DopingPurchaseModal({ isOpen, onClose, listingId, listingTitle }: Props) {
+/**
+ * WALLET_ENABLED gate. A boost is PAID FOR out of wallet balance — there is no cash
+ * path here — so with the wallet off this modal has nothing to charge and would only
+ * show a reviewer a balance, «يُخصم من محفظتك» and a «شحن المحفظة» button. Every
+ * caller also hides its trigger; this is the backstop.
+ */
+export function DopingPurchaseModal(props: Props) {
+  if (!WALLET_ENABLED) return null;
+  return <DopingPurchaseModalInner {...props} />;
+}
+
+function DopingPurchaseModalInner({ isOpen, onClose, listingId, listingTitle }: Props) {
   const router = useRouter();
   const [selectedType, setSelectedType] = useState<DopingOption>(DOPING_OPTIONS[0]);
   const [duration, setDuration]         = useState<DurationWeeks>(1);

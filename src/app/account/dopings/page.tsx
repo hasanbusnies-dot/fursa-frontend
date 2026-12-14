@@ -17,6 +17,8 @@ import {
 } from '@/services/dopings.service';
 import { DopingPurchaseModal } from '@/components/dopings/DopingPurchaseModal';
 import { dopingMeta, endsSoon, timeLeftAr } from '@/lib/dopings';
+import { WALLET_ENABLED } from '@/lib/features';
+import { ComingSoon } from '@/components/ui/ComingSoon';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
@@ -183,7 +185,22 @@ function EmptyState({ tab }: { tab: Tab }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
+/** WALLET_ENABLED gate — boosts are bought with wallet balance, so the hub goes dark
+ *  with the wallet. Route-level (not just the sidebar link): /account/dopings is
+ *  reachable by URL, and its history rows show what was paid. */
 export default function MyDopingsPage() {
+  if (!WALLET_ENABLED) {
+    return (
+      <ComingSoon
+        title="التعزيزات — قريباً"
+        note="خدمات تعزيز الإعلانات قيد التطوير وستكون متاحة قريباً."
+      />
+    );
+  }
+  return <MyDopingsPageInner />;
+}
+
+function MyDopingsPageInner() {
   // Waits for auth hydration before deciding — see useAuthGate.
   const ready = useAuthGate('/account/dopings');
   const gate  = useStoreGate();

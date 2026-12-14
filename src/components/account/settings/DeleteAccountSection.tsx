@@ -23,6 +23,7 @@ import {
 } from '@/lib/account-deletion';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 import { inputCls } from './shared';
 
 /**
@@ -66,8 +67,9 @@ export function DeleteAccountSection() {
         </div>
 
         <p className="text-sm text-gray-600 leading-relaxed">
-          عند حذف حسابك يتم إيقافه وإخفاء إعلاناتك وتجميد رصيدك. سنعرض لك ما سيتأثر قبل
-          التأكيد.
+          {WALLET_ENABLED
+            ? 'عند حذف حسابك يتم إيقافه وإخفاء إعلاناتك وتجميد رصيدك. سنعرض لك ما سيتأثر قبل التأكيد.'
+            : 'عند حذف حسابك يتم إيقافه وإخفاء إعلاناتك. سنعرض لك ما سيتأثر قبل التأكيد.'}
         </p>
 
         <button
@@ -159,9 +161,11 @@ function DeleteAccountModal({ onClose }: { onClose: () => void }) {
   };
 
   const warnings = orderedWarnings(preview?.warnings);
-  const balances = (preview?.wallet?.balances ?? []).filter((b) => b.positive);
+  // Wallet facts come back from the API either way (the backend wallet is untouched) —
+  // they are simply not rendered while WALLET_ENABLED is false.
+  const balances = WALLET_ENABLED ? (preview?.wallet?.balances ?? []).filter((b) => b.positive) : [];
   const listings = preview?.activeListings ?? 0;
-  const topups   = preview?.pendingTopups ?? 0;
+  const topups   = WALLET_ENABLED ? (preview?.pendingTopups ?? 0) : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
@@ -280,7 +284,9 @@ function DeleteAccountModal({ onClose }: { onClose: () => void }) {
 
                 {warnings.length === 0 && balances.length === 0 && listings === 0 && (
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    لا يوجد في حسابك رصيد أو إعلانات نشطة.
+                    {WALLET_ENABLED
+                      ? 'لا يوجد في حسابك رصيد أو إعلانات نشطة.'
+                      : 'لا توجد في حسابك إعلانات نشطة.'}
                   </p>
                 )}
               </div>

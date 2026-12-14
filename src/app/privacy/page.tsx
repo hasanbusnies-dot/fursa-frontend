@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { StaticPage, Section, List } from '@/components/static/StaticPage';
+import { WALLET_ENABLED } from '@/lib/features';
 
 export const metadata: Metadata = {
   title: 'سياسة الخصوصية',
@@ -12,6 +13,12 @@ export const metadata: Metadata = {
 // listings with images, governorate/district/neighbourhood + an OPTIONAL map pin,
 // a wallet topped up by manual Sham-Cash transfer with an uploaded receipt,
 // image storage on Supabase, a field-agent network, and web-push subscriptions.
+//
+// WALLET_ENABLED (lib/features.ts): while the wallet is switched off, the subsection
+// describing it («د) المحفظة والمدفوعات», which names Sham Cash) is not rendered and
+// the following subsection takes its letter — a privacy policy that documents wallet
+// data is itself a wallet claim to a store reviewer, and it would also be describing
+// collection the app is not doing.
 //
 // This is now a published commitment to users, not a sketch: if a practice below
 // stops being true, update BOTH this page and the code in the same change.
@@ -60,17 +67,23 @@ export default function PrivacyPage() {
           ]}
         />
 
-        <p className="font-semibold text-gray-800 pt-2">د) المحفظة والمدفوعات</p>
-        <List
-          items={[
-            'رصيد محفظتك وسجل عملياتها داخل المنصة.',
-            'بيانات طلبات الشحن اليدوي عبر شام كاش: المبلغ والعملة ومرجع التحويل وصورة الإيصال التي ترفعها للتحقق.',
-            'سجل مدفوعات اشتراكات المتاجر وخدمات التعزيز.',
-            'لا نخزّن أرقام بطاقات مصرفية — عمليات الشحن تتم يدوياً بالتحقق من التحويل.',
-          ]}
-        />
+        {WALLET_ENABLED && (
+          <>
+            <p className="font-semibold text-gray-800 pt-2">د) المحفظة والمدفوعات</p>
+            <List
+              items={[
+                'رصيد محفظتك وسجل عملياتها داخل المنصة.',
+                'بيانات طلبات الشحن اليدوي عبر شام كاش: المبلغ والعملة ومرجع التحويل وصورة الإيصال التي ترفعها للتحقق.',
+                'سجل مدفوعات اشتراكات المتاجر وخدمات التعزيز.',
+                'لا نخزّن أرقام بطاقات مصرفية — عمليات الشحن تتم يدوياً بالتحقق من التحويل.',
+              ]}
+            />
+          </>
+        )}
 
-        <p className="font-semibold text-gray-800 pt-2">هـ) بيانات تقنية</p>
+        {/* Takes the wallet subsection's letter when that one is not rendered, so the
+            list never reads د → و with a hole in it. */}
+        <p className="font-semibold text-gray-800 pt-2">{WALLET_ENABLED ? 'هـ' : 'د'}) بيانات تقنية</p>
         <List
           items={[
             'عنوان IP ونوع الجهاز والمتصفح، وسجلات تسجيل الدخول والجلسات النشطة (لتتمكن من مراجعتها وإنهائها).',
@@ -85,7 +98,9 @@ export default function PrivacyPage() {
             'إنشاء حسابك وتشغيله والتحقق من هويتك عند الدخول.',
             'عرض إعلاناتك للمشترين وتمكينهم من التواصل معك.',
             'مراجعة حسابات الأعمال والمتاجر قبل تفعيلها، ومراجعة الإعلانات المخالفة.',
-            'تشغيل المحفظة والاشتراكات وخدمات التعزيز، والتحقق من عمليات الشحن.',
+            ...(WALLET_ENABLED
+              ? ['تشغيل المحفظة والاشتراكات وخدمات التعزيز، والتحقق من عمليات الشحن.']
+              : []),
             'إرسال إشعارات متعلقة بحسابك وإعلاناتك ورسائلك.',
             'تحسين المنصة، ومنع الاحتيال وإساءة الاستخدام.',
           ]}

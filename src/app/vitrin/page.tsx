@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { WALLET_ENABLED } from '@/lib/features';
+import { ComingSoon } from '@/components/ui/ComingSoon';
 import {
   Star, LayoutGrid, ArrowUp, Flame, Type, RefreshCw,
   Zap, ChevronLeft, CheckCircle,
@@ -74,7 +76,28 @@ const STATS = [
   { value: '%94',  label: 'نسبة الرضا' },
 ];
 
+/** WALLET_ENABLED gate — /vitrin is the marketing funnel INTO the boost purchase
+ *  flow, which spends wallet balance. With the wallet off it advertises something a
+ *  user cannot buy, so the route serves «قريباً» instead. */
 export default function VitrinPage() {
+  if (!WALLET_ENABLED) {
+    return (
+      <div className="min-h-screen bg-gray-50 px-4 py-16">
+        <div className="max-w-lg mx-auto">
+          <ComingSoon
+            title="ترقية الإعلانات — قريباً"
+            note="نعمل على إطلاق خدمات ترقية الإعلانات. ترقّب إطلاقها قريباً."
+            backHref="/"
+            backLabel="العودة إلى الرئيسية"
+          />
+        </div>
+      </div>
+    );
+  }
+  return <VitrinPageInner />;
+}
+
+function VitrinPageInner() {
   return (
     <div className="min-h-screen bg-white">
 

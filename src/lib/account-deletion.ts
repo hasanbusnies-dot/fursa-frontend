@@ -11,6 +11,8 @@
 // These are WARNINGS, not blocks. Every one of them still lets the user proceed; the
 // preview exists so the decision is INFORMED, not so it can be refused.
 
+import { WALLET_ENABLED } from '@/lib/features';
+
 export const DELETION_WARNING_CODES = [
   'WALLET_BALANCE',
   'ACTIVE_MEMBERSHIP',
@@ -70,8 +72,17 @@ export function isDeletionWarningCode(code: unknown): code is DeletionWarningCod
  * fold on a phone. Order within each group follows DELETION_WARNING_CODES, which puts
  * the wallet balance above the pending top-ups.
  */
+// Wallet-only warning codes — suppressed wholesale while WALLET_ENABLED is false, so
+// the delete-account preview cannot be the one screen that still says «رصيد المحفظة».
+const WALLET_WARNING_CODES: ReadonlySet<DeletionWarningCode> = new Set<DeletionWarningCode>([
+  'WALLET_BALANCE',
+  'PENDING_TOPUPS',
+]);
+
 export function orderedWarnings(codes: string[] | undefined): DeletionWarningCode[] {
-  const known = (codes ?? []).filter(isDeletionWarningCode);
+  const known = (codes ?? [])
+    .filter(isDeletionWarningCode)
+    .filter((c) => WALLET_ENABLED || !WALLET_WARNING_CODES.has(c));
   const seen = new Set<DeletionWarningCode>();
   const unique = known.filter((c) => (seen.has(c) ? false : (seen.add(c), true)));
   return unique.sort((a, b) => {
@@ -96,15 +107,18 @@ export const DELETION_REASONS = [
 // is. The re-registration line is the one users most often get wrong, so it is last
 // and it says BOTH halves: the phone works again, the account does not come back.
 
-export const DELETION_CONSEQUENCES = [
+// The wallet line drops out with the wallet (see lib/features.ts); everything else
+// about deletion is unchanged — only the money sentence is gated.
+export const DELETION_CONSEQUENCES: readonly string[] = [
   'يتم إيقاف حسابك وإخفاء ملفك الشخصي.',
   'تختفي جميع إعلاناتك من الموقع.',
-  'يُجمَّد رصيد محفظتك ولا يمكنك الوصول إليه.',
+  ...(WALLET_ENABLED ? ['يُجمَّد رصيد محفظتك ولا يمكنك الوصول إليه.'] : []),
   'تفقد رسائلك وعروضك ومفضّلاتك.',
-] as const;
+];
 
-export const DELETION_REREGISTER_NOTE =
-  'يمكنك التسجيل مجدداً بنفس الرقم لاحقاً، لكن كحساب جديد — لن تعود إعلاناتك أو رصيدك أو سجلك.';
+export const DELETION_REREGISTER_NOTE = WALLET_ENABLED
+  ? 'يمكنك التسجيل مجدداً بنفس الرقم لاحقاً، لكن كحساب جديد — لن تعود إعلاناتك أو رصيدك أو سجلك.'
+  : 'يمكنك التسجيل مجدداً بنفس الرقم لاحقاً، لكن كحساب جديد — لن تعود إعلاناتك أو سجلك.';
 
 // ── Farewell hand-off ─────────────────────────────────────────────────────────
 // The success screen CANNOT live in the settings page: deletion revokes every token,

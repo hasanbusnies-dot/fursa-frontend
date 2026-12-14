@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Loader2, Megaphone } from 'lucide-react';
 import { listingsService } from '@/services/listings.service';
 import { ListingCard } from './ListingCard';
+import { WALLET_ENABLED } from '@/lib/features';
 import type { Listing } from '@/types';
 
 function SkeletonCard() {
@@ -186,8 +187,10 @@ export function RecentAds({ sectionClassName = 'max-w-7xl mx-auto px-4 sm:px-6 l
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {/* Rendered once, outside the map: a promo card, not a feed item. */}
-            <ShowcasePlaceholderCard />
+            {/* Rendered once, outside the map: a promo card, not a feed item. It
+                sells the homepage-showcase boost, so it goes with the wallet — the
+                grid simply starts at the first listing instead. */}
+            {WALLET_ENABLED && <ShowcasePlaceholderCard />}
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} showCompare={false} isHomepageView={true} />
             ))}

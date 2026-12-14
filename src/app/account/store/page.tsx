@@ -21,6 +21,7 @@ import { ContractDoc } from '@/components/stores/ContractDoc';
 import { OwnerMembershipPayModal } from '@/components/stores/OwnerMembershipPayModal';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 
 const STATUS_META: Record<StoreStatus, { label: string; cls: string }> = {
   PENDING:   { label: 'قيد المراجعة', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
@@ -143,7 +144,7 @@ export default function OwnerStorePage() {
 
   return (
     <div className="space-y-4">
-      {paying && (
+      {WALLET_ENABLED && paying && (
         <OwnerMembershipPayModal
           store={store}
           onClose={() => setPaying(false)}
@@ -233,8 +234,27 @@ export default function OwnerStorePage() {
         </div>
       )}
 
-      {/* ── Membership (APPROVED only) ── */}
-      {isApproved && (
+      {/* ── Membership (APPROVED only) ──
+             Owner self-pay debits the owner's WALLET, so while WALLET_ENABLED is false
+             the whole card (price, pay/renew buttons, remaining days) is replaced by a
+             «قريباً» note — the rest of the page is store management and stays. */}
+      {isApproved && !WALLET_ENABLED && (
+        <div className="rounded-card bg-white shadow-pebble p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <BadgeCheck className="w-4 h-4 text-gray-400" />
+            <h2 className="text-sm font-bold text-gray-800">العضوية</h2>
+          </div>
+          <div className="rounded-xl bg-gray-50 border border-gray-200 p-4 text-center">
+            <Clock className="w-7 h-7 text-gray-300 mx-auto mb-2" />
+            <p className="text-sm font-semibold text-gray-600">قريباً</p>
+            <p className="text-xs text-gray-400 mt-1">
+              خدمات الاشتراك قيد التطوير. للاستفسار تواصل مع مندوبك أو مع الدعم.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {isApproved && WALLET_ENABLED && (
         <div className="rounded-card bg-white shadow-pebble p-5">
           <div className="flex items-center gap-2 mb-3">
             <BadgeCheck className="w-4 h-4 text-orange-600" />
@@ -292,8 +312,8 @@ export default function OwnerStorePage() {
         </div>
       )}
 
-      {/* ── Charge history (APPROVED only) ── */}
-      {isApproved && charges.length > 0 && (
+      {/* ── Charge history (APPROVED only) ── payment amounts, so wallet-gated too. */}
+      {isApproved && WALLET_ENABLED && charges.length > 0 && (
         <div className="rounded-card bg-white shadow-pebble p-5">
           <h2 className="text-sm font-bold text-gray-800 mb-3">سجل الدفعات</h2>
           <div className="divide-y divide-gray-100">

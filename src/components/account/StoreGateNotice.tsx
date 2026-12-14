@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Clock, XCircle, Ban, Inbox, Lock } from 'lucide-react';
 import { useStoreGate, type StoreGate } from '@/store/store-gate.store';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 
 /**
  * The «قيد المراجعة» lock, in one place.
@@ -19,9 +20,14 @@ export type GateSurface = 'store' | 'listing' | 'wallet' | 'dopings' | 'generic'
 const SURFACE_PENDING_NOTE: Record<GateSurface, string> = {
   store:    'ستتمكن من إدارة متجرك فور اعتماد حسابك من الإدارة.',
   listing:  'يمكنك إضافة إعلاناتك فور اعتماد حساب نشاطك من الإدارة.',
+  // `wallet` / `dopings` are unreachable while WALLET_ENABLED is false (both routes
+  // serve «قريباً» before this ever renders); `generic` is the one a pending business
+  // actually reads, so it drops the wallet clause.
   wallet:   'تُفتح المحفظة وعمليات الشحن فور اعتماد حساب نشاطك من الإدارة.',
   dopings:  'تُفتح خدمات التعزيز فور اعتماد حساب نشاطك من الإدارة.',
-  generic:  'تُفتح أقسام المتجر وإضافة الإعلانات والمحفظة فور اعتماد حسابك.',
+  generic:  WALLET_ENABLED
+    ? 'تُفتح أقسام المتجر وإضافة الإعلانات والمحفظة فور اعتماد حسابك.'
+    : 'تُفتح أقسام المتجر وإضافة الإعلانات فور اعتماد حسابك.',
 };
 
 interface Props {

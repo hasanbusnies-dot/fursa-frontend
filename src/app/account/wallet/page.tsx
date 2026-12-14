@@ -22,6 +22,8 @@ import { cn } from '@/lib/utils';
 import { TransferTopupModal } from '@/components/wallet/TransferTopupModal';
 import { TransferHistory } from '@/components/wallet/TransferHistory';
 import { WALLET_CREDITED_EVENT } from '@/components/providers/SocketManager';
+import { WALLET_ENABLED } from '@/lib/features';
+import { ComingSoon } from '@/components/ui/ComingSoon';
 
 // ── Labels & helpers ────────────────────────────────────────────────────────────
 
@@ -68,7 +70,27 @@ function SkeletonRow() {
 
 // ── Page ────────────────────────────────────────────────────────────────────────
 
+/**
+ * WALLET_ENABLED gate — the route itself, not just the link to it.
+ *
+ * There is no middleware in this app, so /account/wallet is reachable by typing the
+ * URL: hiding the sidebar entry would NOT hide the wallet. The switch therefore lives
+ * here, in a wrapper that never mounts the real page — no balance, no ledger, no
+ * top-up modal, and no /wallet request fired either.
+ */
 export default function WalletPage() {
+  if (!WALLET_ENABLED) {
+    return (
+      <ComingSoon
+        title="قريباً"
+        note="هذه الخدمة غير متاحة حالياً. نعمل على إطلاقها وسنعلن عنها فور توفّرها."
+      />
+    );
+  }
+  return <WalletPageInner />;
+}
+
+function WalletPageInner() {
   // Waits for auth hydration before deciding — see useAuthGate.
   const ready = useAuthGate('/account/wallet');
   const gate  = useStoreGate();

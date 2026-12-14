@@ -641,3 +641,45 @@ Frontend built against it: `app/(auth)/forgot-password/` and `app/(auth)/reset-p
 link is back on the consumer LoginForm. Staff logins deliberately still have none — staff
 recover through admin re-provisioning, and `password-reset.service.ts` refuses STAFF_TYPES
 anyway.
+
+## Wallet hidden behind NEXT_PUBLIC_WALLET_ENABLED — RE-ENABLE AFTER THE ORG ACCOUNT (logged 2026-08-25)
+Google Play rejected the app: a digital wallet requires an **Organization** developer
+account, and launch is happening on the founder's personal account. So the whole
+consumer wallet surface is switched off in the UI — **backend untouched**, every
+endpoint, ledger row and balance still live.
+
+One flag owns it: `src/lib/features.ts` → `WALLET_ENABLED`, read from
+`NEXT_PUBLIC_WALLET_ENABLED` and **defaulting to false when unset** (a new environment
+must never expose the wallet by accident). Grep `WALLET_ENABLED` for every gated site.
+
+**To re-enable: set `NEXT_PUBLIC_WALLET_ENABLED=true` in `.env.local` AND in the Vercel
+project env, then redeploy. That is the entire change — no code edit.** (It is inlined at
+build time, so a redeploy is required; changing the var alone does nothing to a built bundle.)
+
+What the flag hides, and why each one:
+- `/account/wallet` — the route itself, not just the link. There is no middleware in this
+  app, so the URL is reachable by typing it; the page component returns «قريباً» and never
+  mounts the real one (no balance, no ledger, no `/wallet` request).
+- `TransferTopupModal` + `TransferHistory` (Sham/MTN/Syriatel Cash) — self-gating, return null.
+- «محفظتي» and «تعزيزاتي» rows in `AccountSidebar` (which is also the whole mobile account menu).
+- **Boosts and store membership go with it.** Both are wallet-funded end to end — there is
+  no cash path in the consumer UI — so leaving them live would hand a reviewer a dead flow
+  that still says «رصيد» and «شحن المحفظة». Hidden: `/account/dopings` (route → «قريباً»),
+  the «تعزيز الإعلان» button and active-boost chips on `/account/listings`,
+  `DopingPurchaseModal`, the «العضوية» card + «سجل الدفعات» on `/account/store`,
+  `OwnerMembershipPayModal`, `/vitrin` (the marketing funnel into the purchase) and the
+  homepage card that links to it.
+- Balance + pending-top-up facts in the delete-account preview, and the wallet lines in
+  its warning/consequence copy (`lib/account-deletion.ts`).
+- `WALLET_TOPUP` notifications: deep link falls back to `/account/notifications`, icon
+  goes neutral — an old notification must not be a back door.
+- **Terms §7 and Privacy §2-د.** These *describe* a Sham-Cash wallet, which a reviewer
+  reads as "the app has a wallet". Off: §7 becomes «7. الاشتراكات والخدمات المدفوعة»
+  (numbering preserved) and the privacy subsection is dropped with the next one taking
+  its letter. Also the wallet clauses in Terms §4, `StoreGateNotice`, `RegisterForm`.
+
+**Deliberately NOT gated:** the staff portals (`/agent/collect` wallet top-ups,
+`/admin/transfers`, `/accounting/*`, `MembershipChargeModal`). They need staff
+credentials in their own auth realms and are not linked from any consumer chrome —
+`/staff` is URL-only — so a reviewer cannot reach them. Re-check that before assuming
+it still holds if consumer chrome ever links a staff route.

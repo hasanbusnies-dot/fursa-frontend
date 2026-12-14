@@ -13,6 +13,7 @@ import { walletService, type Wallet } from '@/services/wallet.service';
 import { ApiError } from '@/services/api';
 import { formatMoney, compareAmounts } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 
 // Owner self-serve membership payment (AP-M2.4): always FULL_PRICE, always ONLINE,
 // debited from the owner's selected wallet balance (SYP or USD) at that currency's
@@ -33,19 +34,29 @@ const UNPRICED_NOTE: Record<MembershipCurrency, string> = {
   USD: 'غير متاح',
 };
 
-export function OwnerMembershipPayModal({
-  store,
-  onClose,
-  onCharged,
-  onRenewBlocked,
-}: {
+interface OwnerMembershipPayModalProps {
   store: StoreDetail;
   onClose: () => void;
   onCharged: (detail: StoreDetail) => void;
   /** 409 safety net — the view was stale and the renew window isn't open yet.
    *  Caller should refresh the store detail so the pay button reflects renewAllowed. */
   onRenewBlocked?: () => void;
-}) {
+}
+
+/** WALLET_ENABLED gate — owner self-pay debits the owner's wallet balance, so it goes
+ *  away with the wallet. (The agent CASH flow in MembershipChargeModal is staff-only
+ *  and stays live: a reviewer cannot reach the agent portal.) */
+export function OwnerMembershipPayModal(props: OwnerMembershipPayModalProps) {
+  if (!WALLET_ENABLED) return null;
+  return <OwnerMembershipPayModalInner {...props} />;
+}
+
+function OwnerMembershipPayModalInner({
+  store,
+  onClose,
+  onCharged,
+  onRenewBlocked,
+}: OwnerMembershipPayModalProps) {
   const plan = store.plan ?? null;
 
   // One idempotency key per modal open — a double-tap can't double-charge.

@@ -11,6 +11,7 @@ import {
 import { ContractDoc } from '@/components/stores/ContractDoc';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { WALLET_ENABLED } from '@/lib/features';
 
 const STATUS_META: Record<TransferStatus, { label: string; cls: string }> = {
   INITIATED:            { label: 'لم يكتمل',       cls: 'bg-gray-100 text-gray-500'    },
@@ -34,6 +35,11 @@ function formatDateTime(s: string): string {
 /** "طلبات الشحن" — the user's manual-transfer top-up requests with their status.
  *  Separate from the wallet ledger: only CONFIRMED transfers become wallet credits. */
 export function TransferHistory() {
+  if (!WALLET_ENABLED) return null;
+  return <TransferHistoryInner />;
+}
+
+function TransferHistoryInner() {
   const [rows, setRows]       = useState<TransferHistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(false);
