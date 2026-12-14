@@ -20,6 +20,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { X, ImageOff } from 'lucide-react';
+import { LiquidGlass } from '@/components/ui/LiquidGlass';
 import { listingsService, MAX_LISTINGS_BY_ID } from '@/services/listings.service';
 import { listingSpecChips, SPEC_CHIP_BASE, SPEC_CHIP_TONE } from './ListingCard';
 import { formatListingPrice } from '@/lib/money';
@@ -193,12 +194,23 @@ export default function ClusterListingsSheet({
           <span className="h-1 w-10 rounded-full bg-gray-300" />
         </div>
 
-        <header className="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
+        {/* Floating liquid-glass header (spec 2026-12-14 §E): absolute over the
+            list, so listing photos scroll UNDER it and bend at its rim. The list
+            reserves its height with top padding (pt-[88px]) — keep them in step. */}
+        <LiquidGlass
+          as="header"
+          radius={20}
+          bezel={18}
+          strength={48}
+          frost={2}
+          tint="rgba(255,255,255,0.72)"
+          className="!absolute inset-x-2 top-5 z-10 flex items-center gap-2 px-4 py-3 sm:top-2"
+        >
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-bold text-gray-900">
               {ids.length} إعلان في هذا الموقع
             </h2>
-            <p className="mt-0.5 text-xs text-gray-500">
+            <p className="mt-0.5 text-xs text-gray-700">
               {truncated
                 ? `تُعرض أول ${MAX_LISTINGS_BY_ID} إعلاناً`
                 : 'إعلانات تشترك في نفس النقطة على الخريطة'}
@@ -209,13 +221,13 @@ export default function ClusterListingsSheet({
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="shrink-0 rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="shrink-0 rounded-full p-2 text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             <X className="h-5 w-5" />
           </button>
-        </header>
+        </LiquidGlass>
 
-        <div className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto overscroll-contain">
+        <div className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto overscroll-contain pt-[88px] sm:pt-[76px]">
           {loading ? (
             Array.from({ length: Math.min(ids.length, 4) }).map((_, i) => <RowSkeleton key={i} />)
           ) : failed ? (
