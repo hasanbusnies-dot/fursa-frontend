@@ -41,7 +41,12 @@ export function Footer() {
   if (pathname.startsWith('/staff')) return null; // staff portal — no consumer chrome
 
   return (
-    <footer className="bg-gray-900 text-gray-400">
+    <footer
+      // Mobile: the floating BottomNav capsule (64px + 12px lift) sits over the
+      // viewport bottom, so the page's LAST row — this footer's copyright line —
+      // needs clearance for it plus the home indicator.
+      className="bg-gray-900 text-gray-400 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-0"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-20 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
 

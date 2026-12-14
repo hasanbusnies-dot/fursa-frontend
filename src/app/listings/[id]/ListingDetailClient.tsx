@@ -2258,7 +2258,10 @@ export default function ListingDetailClient() {
         </div>
 
         {/* ══ Mobile sticky action bar — transparent, floats above BottomNav ══ */}
-        <div className="lg:hidden fixed inset-x-0 bottom-24 md:bottom-3 z-[60] px-4">
+        {/* Mobile: float above the BottomNav capsule (64px tall, lifted 12px) and the
+            yellow add-listing button rising ~14px above it — px, because the
+            capsule is px while a rem offset drifts with the root font size. */}
+        <div className="lg:hidden fixed inset-x-0 bottom-[calc(100px+env(safe-area-inset-bottom))] md:bottom-3 z-[60] px-4">
           <SellerBox listing={listing} variant="bar" />
         </div>
       </div>

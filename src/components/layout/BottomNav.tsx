@@ -7,6 +7,7 @@ import { Home, Search, PlusCircle, Star, User, LogIn, Lock } from 'lucide-react'
 import { useAuthStore } from '@/store/auth.store';
 import { useStoreGate } from '@/store/store-gate.store';
 import { cn } from '@/lib/utils';
+import { LiquidGlass } from '@/components/ui/LiquidGlass';
 
 interface NavItem {
   href: string;
@@ -43,9 +44,12 @@ const ACCOUNT_HREF = '/account';
 const FAVORITES_HREF = '/account/favorites';
 const loginHref = (returnTo: string) => `/login?redirect=${encodeURIComponent(returnTo)}`;
 
-// Sliding indicator width (px) — fixed so only translateX ever animates
+// Sliding glass drop size (px) — fixed so only translateX ever animates
 // (compositor-only; no width animation, no scaleX corner distortion).
-const INDICATOR_W = 28;
+const INDICATOR_W = 56;
+const INDICATOR_H = 44;
+// Capsule height (px). Pixels, not h-16: the root font-size dial rescales rem.
+const NAV_H = 64;
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -155,34 +159,44 @@ export function BottomNav() {
   if (pathname.startsWith('/staff')) return null; // staff portal — no consumer chrome
 
   return (
-    <nav ref={navRef} className="block md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/70 backdrop-blur-[20px] border-t border-gray-200/60 shadow-[0_-2px_12px_rgba(0,0,0,0.05)]">
+    // Floating liquid-glass capsule (spec 2026-12-14 §C): inset from the screen
+    // edges and lifted over the home indicator. The wrapper only positions — it
+    // is pointer-events-none so the strip of page beside/below the capsule stays
+    // tappable; the capsule re-enables pointer events.
+    <div
+      className="block md:hidden fixed inset-x-3 z-50 pointer-events-none"
+      style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}
+    >
+    <LiquidGlass
+      as="nav"
+      ref={navRef}
+      bezel={26}
+      strength={64}
+      frost={3}
+      tint="rgba(255,255,255,0.72)"
+      className="pointer-events-auto"
+      style={{ height: NAV_H }}
+    >
 
-      {/* Sliding active-tab indicator — a street lamp: blue bar (the housing)
-          casting a warm-yellow cone down onto the active tab. The wrapper is the
-          single moving object (translateX + opacity, positioned imperatively from
-          measured rects); bar and beam ride it as children, so lamp + light glide,
-          pass behind the FAB, and fade out as one. opacity-0 in SSR markup;
-          position() fades it in after placing it. Springy overshoot curve; jumps
-          instantly under prefers-reduced-motion (the beam stays — it's not motion).
-          pointer-events-none is load-bearing: the 56×44px cone overlays the active
-          tab's icon and must never eat its taps. */}
+      {/* Sliding active-tab indicator — a small glass drop under the active tab.
+          Deliberately NOT a <LiquidGlass>: as a child of the nav (whose
+          backdrop-filter makes it a backdrop root) its backdrop would only be
+          the nav's own flat tint, so a displacement filter would bend nothing
+          while still re-running on every frame of the slide. Tint + the same
+          specular edge gives the glass look for free.
+          It is the single moving object (translateX + opacity, positioned
+          imperatively from measured rects); opacity-0 in SSR markup, position()
+          fades it in after placing it. Springy overshoot curve; jumps instantly
+          under prefers-reduced-motion. pointer-events-none is load-bearing: the
+          drop overlays the active tab and must never eat its taps. */}
       <span
         ref={indicatorRef}
         aria-hidden
-        className="absolute top-0 left-0 w-7 opacity-0 will-change-transform pointer-events-none transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
-      >
-        {/* The bar/housing — blue, with the bulb-glow in the BEAM's amber (the
-            housing emits yellow light, so its halo must be yellow, not blue). */}
-        <span className="block w-7 h-[3px] rounded-full bg-blue-600 shadow-[0_2px_8px_rgba(252,211,77,0.5)]" />
-        {/* The beam — trapezoid cone: top edge = the bar's 28px (25%→75% of the
-            56px width), spreading to full width at the bottom (~20°/side), 44px
-            tall. Amber-300 fades 0.45 → 0 by 92% height so the light dies before
-            the label baseline; blur melts the clipped edges from vector-crisp to
-            lamp-soft. */}
-        <span className="absolute top-[3px] left-1/2 -translate-x-1/2 w-14 h-11 blur-[3px] [clip-path:polygon(25%_0,75%_0,100%_100%,0_100%)] bg-[linear-gradient(to_bottom,rgba(252,211,77,0.45),transparent_92%)]" />
-      </span>
+        className="absolute left-0 rounded-full bg-blue-600/10 shadow-[inset_0_1px_0_rgba(255,255,255,.75),inset_0_-1px_0_rgba(255,255,255,.25),inset_0_0_0_1px_rgba(255,255,255,.22),0_4px_12px_rgba(15,42,95,.12)] opacity-0 will-change-transform pointer-events-none transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
+        style={{ top: (NAV_H - INDICATOR_H) / 2, width: INDICATOR_W, height: INDICATOR_H }}
+      />
 
-      <div className="flex items-end justify-around h-16 px-1">
+      <div className="relative flex items-center justify-around h-full px-1">
 
         {/* Regular tabs — first two */}
         {navItems.slice(0, 2).map(({ href, label, Icon }, i) => (
@@ -192,7 +206,7 @@ export function BottomNav() {
             ref={(el) => { tabRefs.current[i] = el; }}
             className={cn(
               'flex flex-col items-center gap-0.5 py-2 px-3 rounded-xl transition-colors',
-              i === activeIndex ? 'text-orange-500' : 'text-gray-400 hover:text-gray-600',
+              i === activeIndex ? 'text-blue-600' : 'text-gray-700 hover:text-gray-900',
             )}
           >
             <Icon className="w-5 h-5" />
@@ -208,23 +222,24 @@ export function BottomNav() {
           <span
             aria-disabled
             title="قيد المراجعة — يُفتح بعد اعتماد حسابك"
-            className="relative flex flex-col items-center gap-1 -mt-5 cursor-not-allowed select-none"
+            className="relative flex flex-col items-center gap-1 -mt-7 cursor-not-allowed select-none"
           >
             <div className="w-14 h-14 rounded-full bg-gray-200 flex items-center justify-center">
-              <Lock className="w-6 h-6 text-gray-400" />
+              <Lock className="w-6 h-6 text-gray-700" />
             </div>
-            <span className="text-[10px] font-semibold text-gray-400">قيد المراجعة</span>
+            <span className="text-[10px] font-semibold text-gray-700">قيد المراجعة</span>
           </span>
         ) : (
           <Link
             href="/listings/create"
             prefetch={false}
-            className="relative flex flex-col items-center gap-1 -mt-5"
+            className="relative flex flex-col items-center gap-1 -mt-7"
           >
-            <div className="w-14 h-14 rounded-full bg-orange-500 shadow-[0_4px_14px] shadow-orange-500/45 flex items-center justify-center transition-transform active:scale-95">
-              <PlusCircle className="w-6 h-6 text-white" />
+            {/* Logo yellow with a navy icon — the one yellow CTA in the chrome. */}
+            <div className="w-14 h-14 rounded-full bg-yellow-400 ring-4 ring-white/70 shadow-[0_6px_16px] shadow-blue-600/30 flex items-center justify-center transition-transform active:scale-95">
+              <PlusCircle className="w-6 h-6 text-blue-600" />
             </div>
-            <span className="text-[10px] font-semibold text-orange-500">أضف إعلان</span>
+            <span className="text-[10px] font-bold text-blue-600">أضف إعلان</span>
           </Link>
         )}
 
@@ -236,7 +251,7 @@ export function BottomNav() {
             ref={(el) => { tabRefs.current[i + 2] = el; }}
             className={cn(
               'flex flex-col items-center gap-0.5 py-2 px-3 rounded-xl transition-colors',
-              i + 2 === activeIndex ? 'text-orange-500' : 'text-gray-400 hover:text-gray-600',
+              i + 2 === activeIndex ? 'text-blue-600' : 'text-gray-700 hover:text-gray-900',
             )}
           >
             <Icon className="w-5 h-5" />
@@ -245,6 +260,7 @@ export function BottomNav() {
         ))}
 
       </div>
-    </nav>
+    </LiquidGlass>
+    </div>
   );
 }
